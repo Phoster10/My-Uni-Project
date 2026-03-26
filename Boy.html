@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Book List Manager — Modern Redesign</title>
+<style>
+  /* Global Styling */
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
+  body {
+    background: linear-gradient(135deg, #0d0d0d, #1a1a1a);
+    color: #fff;
+    padding: 40px;
+    min-height: 100vh;
+  }
+
+  h1, h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: 2.8rem;
+    margin-bottom: 40px;
+    background: linear-gradient(90deg, #6ef7ff, #00b7ff, #0077ff);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: glowText 3s infinite ease-in-out;
+  }
+
+  @keyframes glowText {
+    0%, 100% { text-shadow: 0 0 10px #00b7ff; }
+    50% { text-shadow: 0 0 25px #00eaff; }
+  }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 40px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 10px;
+    overflow: hidden;
+    animation: fadeIn 1.2s ease;
+  }
+
+  th, td {
+    padding: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  th {
+    background: rgba(255, 255, 255, 0.1);
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+  }
+
+  tbody tr:hover {
+    background: rgba(0, 150, 255, 0.1);
+    transition: 0.3s;
+  }
+
+  /* Form Containers */
+  .form-box {
+    max-width: 600px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 25px 30px;
+    border-radius: 15px;
+    margin: 30px auto;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    animation: slideUp 1s ease;
+  }
+
+  label {
+    display: block;
+    margin-top: 15px;
+    font-size: 0.95rem;
+    opacity: 0.85;
+  }
+
+  input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+  }
+
+  button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    background: linear-gradient(90deg, #00b7ff, #0080ff);
+    color: white;
+    font-weight: 600;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+    letter-spacing: 1px;
+  }
+
+  button:hover {
+    background: linear-gradient(90deg, #00d0ff, #0095ff);
+    transform: translateY(-3px);
+  }
+
+  .error {
+    margin-top: 10px;
+    color: #ff4d6d;
+    font-size: 0.9rem;
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<h1>Book List Manager</h1>
+
+<table>
+  <thead>
+    <tr><th>Title</th><th>Author</th><th>Year</th><th>Genre</th></tr>
+  </thead>
+  <tbody id="booksTableBody"></tbody>
+</table>
+
+<div class="form-box">
+  <h2>Add New Book</h2>
+  <form id="addBookForm">
+    <label>Title:
+      <input type="text" id="addTitle" placeholder="Book title" />
+    </label>
+    <label>Author:
+      <input type="text" id="addAuthor" placeholder="Author" />
+    </label>
+    <label>Year:
+      <input type="number" id="addYear" placeholder="Year" />
+    </label>
+    <label>Genre:
+      <input type="text" id="addGenre" placeholder="Genre" />
+    </label>
+    <button type="submit">Add Book</button>
+    <div id="addError" class="error"></div>
+  </form>
+</div>
+
+<div class="form-box">
+  <h2>Update Book</h2>
+  <form id="updateBookForm">
+    <label>Title to update:
+      <input type="text" id="updateTitle" placeholder="Book title" />
+    </label>
+    <label>New Author:
+      <input type="text" id="updateAuthor" placeholder="Author" />
+    </label>
+    <label>New Year:
+      <input type="number" id="updateYear" placeholder="Year" />
+    </label>
+    <label>New Genre:
+      <input type="text" id="updateGenre" placeholder="Genre" />
+    </label>
+    <button type="submit">Update Book</button>
+    <div id="updateError" class="error"></div>
+  </form>
+</div>
+
+<div class="form-box">
+  <h2>Remove Book</h2>
+  <form id="removeBookForm">
+    <label>Title to remove:
+      <input type="text" id="removeTitle" placeholder="Book title" />
+    </label>
+    <button type="submit">Remove Book</button>
+    <div id="removeError" class="error"></div>
+  </form>
+</div>
+
+<script>
+  let books = [
+    { title: "1984", author: "George Orwell", year: 1949, genre: "Dystopian" },
+    { title: "To Kill a Mockingbird", author: "Harper Lee", year: 1960, genre: "Fiction" },
+    { title: "The Great Gatsby", author: "F. Scott Fitzgerald", year: 1925, genre: "Classic" }
+  ];
+
+  function renderBooks() {
+    const tbody = document.getElementById("booksTableBody");
+    tbody.innerHTML = "";
+    books.forEach(book => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${book.title}</td>
+        <td>${book.author}</td>
+        <td>${book.year}</td>
+        <td>${book.genre}</td>
+      `;
+      tbody.appendChild(row);
+    });
+  }
+
+  function validateUpdate(title, author, year, genre) {
+    if (!title || !author || !genre) return "Title, Author, and Genre can't be empty.";
+    if (!year || isNaN(year) || year <= 0) return "Year must be a valid positive number.";
+    return null;
+  }
+
+  document.getElementById("updateBookForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const title = updateTitle.value.trim();
+    const author = updateAuthor.value.trim();
+    const year = Number(updateYear.value);
+    const genre = updateGenre.value.trim();
+    const errorDiv = updateError;
+    errorDiv.textContent = "";
+
+    const error = validateUpdate(title, author, year, genre);
+    if (error) return errorDiv.textContent = error;
+
+    const index = books.findIndex(b => b.title.toLowerCase() === title.toLowerCase());
+    if (index === -1) return errorDiv.textContent = `Book titled "${title}" not found.`;
+
+    books[index] = { title: books[index].title, author, year, genre };
+    renderBooks();
+
+  document.getElementById("addBookForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const title = addTitle.value.trim();
+    const author = addAuthor.value.trim();
+    const year = Number(addYear.value);
+    const genre = addGenre.value.trim();
+    const errorDiv = addError;
+    errorDiv.textContent = "";
+
+    if (!title || !author || !genre) return errorDiv.textContent = "Title, Author, and Genre can't be empty.";
+    if (!year || isNaN(year) || year <= 0) return errorDiv.textContent = "Year must be a valid positive number.";
+
+    if (books.some(b => b.title.toLowerCase() === title.toLowerCase())) {
+      return errorDiv.textContent = `A book titled \"${title}\" already exists.`;
+    }
+
+    books.push({ title, author, year, genre });
+    renderBooks();
+    e.target.reset();
+    alert(`Book \"${title}\" added.`);
+  });
+    e.target.reset();
+    alert(`Book "${title}" updated.`);
+  });
+
+  document.getElementById("removeBookForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const title = removeTitle.value.trim();
+    const errorDiv = removeError;
+    errorDiv.textContent = "";
+
+    if (!title) return errorDiv.textContent = "Please enter a title.";
+
+    const originalLength = books.length;
+    books = books.filter(b => b.title.toLowerCase() !== title.toLowerCase());
+
+    if (books.length === originalLength) return errorDiv.textContent = `Book titled "${title}" not found.`;
+
+    renderBooks();
+    e.target.reset();
+    alert(`Book "${title}" removed.`);
+  });
+
+  renderBooks();
+</script>
+
+</body>
+</html>
